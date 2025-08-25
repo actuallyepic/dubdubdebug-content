@@ -13,27 +13,29 @@ References: AI SDK examples (typed tool parts, `onToolCall`, `sendAutomaticallyW
 - Action Router: all UI actions, tools, and ephemeral workflows resolve through the unified registry and router (frontend + backend registries).
 
 ## Baseline Filesystem
-Purpose: provide a stable spine that we extend each phase.
+Purpose: provide a stable spine that we extend each phase. All application code lives in the `src/` directory.
 
-- `app/`
+- `src/app/`
   - `page.tsx` — Home/Dashboard shell.
   - `(chat)/chat/page.tsx` — Chat UI rendering typed tool parts.
-  - `api/chat/route.ts` — LLM orchestration endpoint (stream, tools → Action Router).
+  - `api/chat/route.ts` — LLM orchestration endpoint using Vercel AI Gateway (stream, tools → Action Router).
   - `api/actions/[name]/route.ts` — Backend Action Router execution (server actions only).
-- `components/` — Presentational, pure UI building blocks.
-- `features/`
+- `src/components/` — Presentational, pure UI building blocks.
+- `src/features/`
   - `smart-capture/` — Capture flows (orchestrators, small UIs, adapters).
   - `smart-search/` — Search inputs, results presenters.
   - `command-palette/` — Registry browser, composition UI, confirm/execute.
   - `prompts/` — Prompt editor (Monaco), version chooser, diff view.
   - `actions/` — Registries (front/back) and per‑action files.
-- `lib/`
+- `src/lib/`
   - `instant/client.ts` — Client SDK init (client token + auth integration).
   - `instant/admin.ts` — Admin SDK (server only; env token).
+  - `instant/schema.ts` — Typed schema definition for InstantDB.
+  - `ai/provider.ts` — Vercel AI Gateway provider configuration.
   - `tmdb/client.ts` — TMDB client wrapper (server by default; no secrets in client).
   - `actions/router.ts` — Action Router core (selection/execution/composition helpers).
   - `tools/` — Thin tool wrappers delegating to actions.
-- `types/`
+- `src/types/`
   - `entities.ts` — User, Content, WatchRecord, etc.
   - `actions.ts` — Action and ActionPlan shapes.
   - `tools.ts` — Tool input/output contracts.
@@ -77,20 +79,20 @@ Action Registry (v1)
 - Router ensures all tool calls and UI interactions go through the same execution path.
 
 Filesystem (Phase 1 add‑ons)
-- `features/smart-capture/`
+- `src/features/smart-capture/`
   - `useSmartCapture.ts` — Hook coordinating chat → identify → follow‑up → save.
   - `CaptureQuestion.tsx` — Typed tool part renderer (chips/select/slider/date/textarea/stepper).
-- `features/smart-search/`
+- `src/features/smart-search/`
   - `useSmartSearch.ts` — Hook mapping NL queries to Action Router calls.
   - `SearchBar.tsx`, `SearchResults.tsx`.
-- `features/command-palette/`
+- `src/features/command-palette/`
   - `CommandPalette.tsx` — Registry browser (atomic actions only in Phase 1).
   - `useCommandPalette.ts` — Hook to open/close/filter by context.
-- `features/actions/`
+- `src/features/actions/`
   - `frontend/` — One file per action (e.g., `addWatchRecord.ts`).
   - `backend/` — One file per server action (e.g., `upsertContentFromTmdb.ts`).
   - `registries.ts` — Export registry maps.
-- `lib/tools/` — `identifyContent.ts`, `askFollowUp.ts`, `saveWatchRecord.ts`, `searchLibrary.ts`, `logEvent.ts` (thin adapters → actions).
+- `src/lib/tools/` — `identifyContent.ts`, `askFollowUp.ts`, `saveWatchRecord.ts`, `searchLibrary.ts`, `logEvent.ts` (thin adapters → actions).
 
 Hooks to Implement (Phase 1)
 - `useInstantApp` — Wire Instant client; expose user/account and session.
